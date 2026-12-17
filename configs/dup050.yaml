@@ -1,0 +1,8 @@
+base: base.yaml
+
+data:
+  condition: dup050
+  train_file: data/processed/train_dup050.bin
+
+train:
+  out_dir: runs/dup050

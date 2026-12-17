@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>4 分钟海报讲稿（中文）</title>
+<style>
+  @page { size: A4; margin: 0.7in 0.75in; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif; font-size: 11pt; line-height: 1.55; color: #111827; }
+  h1 { font-size: 19pt; margin: 0 0 0.08in 0; color: #1e3a8a; }
+  h2 { font-size: 13.5pt; margin: 0.16in 0 0.05in 0; color: #5b2a86; border-bottom: 1.5px solid #e9d5ff; padding-bottom: 2px; }
+  h3 { font-size: 11.5pt; margin: 0.10in 0 0.02in 0; color: #111827; }
+  p { margin: 0.035in 0; }
+  ul { margin: 0.03in 0 0 0.22in; padding: 0; }
+  li { margin-bottom: 0.025in; }
+  .meta { color: #4b5563; font-size: 10pt; margin-bottom: 0.12in; }
+  .box { background: #f5f3ff; border-left: 4px solid #5b2a86; padding: 0.09in 0.13in; margin: 0.09in 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 0.04in; }
+  th, td { border: 1px solid #d1d5db; padding: 0.05in 0.06in; vertical-align: top; text-align: left; }
+  th { background: #f3e8ff; color: #4c1d95; }
+  .pagebreak { page-break-before: always; }
+  .small { font-size: 9.5pt; color: #4b5563; }
+</style>
+</head>
+<body>
+<h1>4 分钟海报讲稿（中文）</h1>
+<div class="meta">丁嘉乐 · 226040224 · CSC5051/CSC6052/MDS5110 NLP · 2026 秋季</div>
+
+<h2>0:00–0:35｜开场</h2>
+<p>“大家都知道，训练大模型之前要去重。但在小规模下——6000 万参数、10 亿 token——重复数据到底有多大影响？</p>
+<p>我们做了一个受控实验：同一份数据、同样的 token 预算，只改重复率。”</p>
+
+<h2>0:35–1:25｜方法</h2>
+<p>“左栏 Fig. 1 是三个条件：每个都是 10 亿 token，但分别有 0%、25%、50% 花在重复 token 上。唯一文档是嵌套前缀，重复文档有放回采样。</p>
+<p>右栏 Methodology 和 Fig. 3 是流程：OpenWebText 110 万篇文档，精确去重后这个子集里没有完全重复，所以我们自己注入重复。我们训练同一个 60M GPT：8 层、576 维、上下文 1024，2 个 seed，在 1000 万 token 的干净留出集上评估。”</p>
+
+<h2>1:25–2:45｜结果</h2>
+<p>“主要结果在右栏的 Results 表：平均验证 loss 分别是 3.9955、3.9995、4.0086。所以 50% 重复只贵 0.013 nats，大约 0.33%；25% 在噪声范围内。</p>
+<p>Fig. 4 是训练曲线：图 (a) 三条线几乎完全重合；图 (b) 把差值放大，50% 条件始终略差，大约 0.005 到 0.02 nats，但和 seed 范围比很小。</p>
+<p>左栏 Fig. 2 是最终 loss 和两个 seed，误差棒重叠。我们还检查了记忆化：重复训练文档上的 loss 并没有明显低于留出集，说明模型不是简单背下了重复内容。”</p>
+
+<h2>2:45–3:25｜解释</h2>
+<p>“在这个规模下，重复是二阶效应。</p>
+<p>5 亿唯一 token 对 60M 模型已经够用；真正的瓶颈是模型容量和训练预算。</p>
+<p>另外，我们的重复是精确复制，很容易拟合；自然语料里的近重复——改写、模板、模板化文本——可能危害更大。所以我们的估计是真实重复危害的下界。”</p>
+
+<h2>3:25–4:00｜局限与结论</h2>
+<p>“局限：只有 2 个 seed，模型小、只有 10 亿 token、英文网页文本；我们只看 loss，没有下游任务。</p>
+<p>结论：小规模下，去重是便宜的保险，但不是主要杠杆。在激进去重之前，先把下一个 GPU 小时花在模型或数据规模上。</p>
+<p>谢谢，欢迎提问。”</p>
+
+<div class="box">
+<b>一句话主线：</b>“60M / 10 亿 token 下，50% 重复只贵 0.3% loss；去重是便宜的保险，不是主要杠杆。”
+</div>
+
+<h2>90 秒备用版</h2>
+<p>“大家都知道要去重，但小规模下它真的重要吗？</p>
+<p>我们把同一个 60M GPT 在 OpenWebText 上训练 10 亿 token，重复率分别是 0%、25%、50%，只改重复率。</p>
+<p>三条训练曲线几乎完全重合。最终 loss 是 3.9955、3.9995、4.0086。50% 重复只贵 0.013 nats，约 0.33%；25% 在噪声内。</p>
+<p>在这个规模下，重复是二阶效应：5 亿唯一 token 对 60M 模型已经够用。精确重复也很容易拟合，自然近重复可能更伤。</p>
+<p>所以去重是便宜的保险，但不是主要杠杆。谢谢。”</p>
+
+<div class="pagebreak"></div>
+
+<h2>讲稿 ↔ 最终海报对应表</h2>
+<p class="small">最终海报：36×48 竖版两栏。左栏：Introduction → Motivation → Fig. 1（三种条件）→ Final result（Fig. 2）→ Related work → Data &amp; reproducibility。右栏：Methodology → Fig. 3（流程图）→ Results 表 → Fig. 4（训练曲线 + 差值）→ Key result → Limitations &amp; future work → 底部 Takeaway。</p>
+<table>
+  <tr>
+    <th style="width:14%">时间</th>
+    <th style="width:34%">你在讲什么</th>
+    <th style="width:30%">对应海报位置</th>
+    <th style="width:22%">动作/提示</th>
+  </tr>
+  <tr>
+    <td><b>0:00–0:35</b></td>
+    <td>开场：去重是默认操作，但小规模下到底有多大影响？我们只改重复率。</td>
+    <td><b>顶部大标题</b> + 左栏 <b>Introduction</b></td>
+    <td>手指标题；说到“小规模”时看向观众。</td>
+  </tr>
+  <tr>
+    <td><b>0:35–1:25</b></td>
+    <td>三个条件：同样 1B token，0/25/50% 重复；数据、模型、seeds、留出集。</td>
+    <td>左栏 <b>Fig. 1</b>（三种条件）+ 右栏 <b>Methodology</b> + <b>Fig. 3</b>（流程图）</td>
+    <td>先指 Fig. 1 说预算；再指 Fig. 3 说 pipeline。</td>
+  </tr>
+  <tr>
+    <td><b>1:25–2:45</b></td>
+    <td>主结果：3.9955 / 3.9995 / 4.0086；50% 只贵 0.013 nats；曲线重合；差值图；seed 范围；记忆化不明显。</td>
+    <td>右栏 <b>Results 表</b> → <b>Fig. 4(a)</b> → <b>Fig. 4(b)</b> → <b>Key result</b>；左栏 <b>Fig. 2</b></td>
+    <td>按顺序指：表 → 4(a) → 4(b) → Key result → Fig. 2。</td>
+  </tr>
+  <tr>
+    <td><b>2:45–3:25</b></td>
+    <td>解释：重复是二阶效应；5 亿唯一 token 已够用；精确重复容易拟合，自然近重复可能更伤，所以是下界。</td>
+    <td>右栏 <b>Key result</b> + 左栏 <b>Related work</b> + 底部 <b>Takeaway</b></td>
+    <td>指 Key result；最后一句点底部结论。</td>
+  </tr>
+  <tr>
+    <td><b>3:25–4:00</b></td>
+    <td>局限：2 个 seed、60M、1B、英文、只看 loss。结论：去重是便宜保险，不是主要杠杆。</td>
+    <td>右栏 <b>Limitations &amp; future work</b> → 底部 <b>Takeaway</b></td>
+    <td>局限快速带过；结论放慢、看观众。</td>
+  </tr>
+</table>
+
+<h2>90 秒版对应的位置</h2>
+<ul>
+  <li>开场 → 顶部标题 / 左栏 Introduction。</li>
+  <li>实验一句话 → 左栏 Fig. 1 + 右栏 Methodology / Fig. 3。</li>
+  <li>三个 loss 和 0.013 nats → 右栏 Results 表 + Key result；Fig. 4 不用细讲。</li>
+  <li>解释和结论 → 右栏 Key result + 底部 Takeaway。</li>
+</ul>
+
+<h2>Q&amp;A 对应位置</h2>
+<h3>Q：为什么不用 MinHash 近重复？</h3>
+<p>A：1B token 上 MinHash 成本高；精确重复给出干净的因果下界。对应左栏 Related work / 右栏 Methodology；未来工作可指右栏 Limitations &amp; future work。</p>
+<h3>Q：为什么只有 2 个 seed？</h3>
+<p>A：算力预算；效应在 seed/评估噪声内，所以我们报范围而不是显著性。对应右栏 Limitations &amp; future work + 左栏 Fig. 2 的误差棒。</p>
+<h3>Q：为什么是 60M 参数？</h3>
+<p>A：单卡 24GB 能跑，符合课程小规模预算；124M 是自然的下一步。对应右栏 Methodology + Limitations &amp; future work。</p>
+<h3>Q：这是不是说去重没用？</h3>
+<p>A：不是；只是在这个规模下不是主导因素。更大规模或自然近重复可能更重要。对应右栏 Key result + 底部 Takeaway。</p>
+
+<h2>现场流程与时间检查点</h2>
+<ol>
+  <li>提前 5 分钟到海报前，站在海报左侧，确认能看到 Fig. 1 和 Fig. 2。</li>
+  <li>0:00 指顶部标题开场；0:35 指 Fig. 1 和 Fig. 3 讲方法。</li>
+  <li>1:25 开始讲结果：Results 表 → Fig. 4(a) → Fig. 4(b) → Key result → Fig. 2。</li>
+  <li>2:45 讲解释；3:25 讲局限，最后指向底部 Takeaway。</li>
+  <li>4:00 说“谢谢，欢迎提问”。</li>
+</ol>
+<p class="small">时间检查点：1:25 方法必须讲完；2:45 结果必须讲完；3:25 开始结论；4:00 结束。超时先删“记忆化”细节和 MinHash 未来工作那句。</p>
+
+<h2>练习建议</h2>
+<ul>
+  <li>掐表练 2–3 遍，目标 <b>3:45–4:00</b>。</li>
+  <li>不要背成朗读；把“表 → Fig. 4(a) → Fig. 4(b) → Key result → Takeaway”当成手指路线。</li>
+  <li>如果超时，先删“记忆化”细节和 MinHash 未来工作那句。</li>
+  <li>记住主线：<b>“60M / 10 亿 token 下，50% 重复只贵 0.3% loss；去重是便宜的保险，不是主要杠杆。”</b></li>
+</ul>
+
+<p class="small">提示：海报上的 section 标题是英文（Introduction / Methodology / Results / Limitations），讲稿里用中文说，手指对应英文标题即可。</p>
+</body>
+</html>

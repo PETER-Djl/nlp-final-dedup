@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>答辩问答（中文）</title><style>
+@page { size: A4; margin: 0.65in 0.7in; }
+body { font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #111827; }
+h1 { font-size: 18pt; color: #1e3a8a; margin: 0 0 8px 0; }
+h2 { font-size: 13pt; color: #5b2a86; border-bottom: 1.5px solid #e9d5ff; padding-bottom: 2px; margin: 14px 0 6px 0; }
+h3 { font-size: 11pt; color: #111827; margin: 10px 0 3px 0; }
+p { margin: 4px 0; }
+blockquote { margin: 4px 0 8px 0; padding: 6px 10px; background: #f5f3ff; border-left: 4px solid #5b2a86; }
+ul, ol { margin: 4px 0 4px 18px; padding: 0; }
+li { margin: 2px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 6px 0; }
+th, td { border: 1px solid #d1d5db; padding: 4px 6px; text-align: left; vertical-align: top; }
+th { background: #f3e8ff; }
+code { background: #f3f4f6; padding: 0 2px; }
+</style></head><body><h1>海报答辩问答（中文）</h1>
+<p>丁嘉乐 · 226040224 · CSC5051/CSC6052/MDS5110 NLP · 2026 秋季</p>
+<blockquote>
+<p>用法：先给 30 秒总述；被问到哪题就答哪题。数字与最终海报一致。
+图号：Fig. 1 三种条件（左栏）、Fig. 2 最终 loss（左栏）、Fig. 3 方法流程（右栏）、Fig. 4 训练曲线/差值（右栏）。</p>
+</blockquote>
+<h2>0. 30 秒总述（被问“你做了什么”）</h2>
+<blockquote>
+<p>我研究的是：在 60M 参数、固定 10 亿 token 预算下，训练数据里的文档重复会不会让模型变差。我用 OpenWebText 构造了三个条件：0%、25%、50% 的 token 是重复的；模型、tokenizer、优化器、预算、seed 和硬件都固定。最终验证 loss 是 3.9955、3.9995、4.0086；50% 重复只贵 0.0132 nats，大约 0.33%，25% 在噪声内。结论是：在这个规模下，重复是二阶效应，真正限制模型的是容量和训练预算。</p>
+</blockquote>
+<h2>A. 实验设计</h2>
+<h3>Q1. 为什么做这个问题？</h3>
+<blockquote>
+<p>去重是大模型训练的默认步骤，但大多数证据来自大模型、大数据。小项目算力有限，我们想知道：在小模型、小预算下，重复数据到底是不是主要瓶颈。这对应课程的 B3：复现一个结果，再测一个数据改动。</p>
+</blockquote>
+<h3>Q2. 三个条件是什么？为什么公平？</h3>
+<blockquote>
+<p>0% = 10 亿唯一 token；25% = 7.5 亿唯一 + 2.5 亿重复；50% = 5 亿唯一 + 5 亿重复（左栏 Fig. 1）。唯一文档是嵌套前缀：50% 用前 5 亿唯一 token，25% 用前 7.5 亿，0% 用全部 10 亿；重复文档从同一前缀有放回采样。模型、tokenizer、优化器、总 token、batch、seed、硬件全一样，只改重复率，所以是受控对比。</p>
+</blockquote>
+<h3>Q3. 为什么用 OpenWebText？</h3>
+<blockquote>
+<p>它是公开、标准的英文网页文本，适合做可复现实验；我们流式读取了 111.6 万篇文档、约 12.1 亿 token。精确去重后这个子集里没有完全重复的文档（0.00%）。局限是只有英文，不能直接推到中文或垂类语料。</p>
+</blockquote>
+<h3>Q4. 为什么是 60M 模型、1B token？</h3>
+<blockquote>
+<p>60M 能放进一张 24GB 的 RTX 4090D，6 次训练大约 24 GPU 小时、约 45 元人民币，符合课程项目的算力预算。1B token 对 60M 模型约是每个参数 16 个 token，和 Chinchilla 的 compute-optimal 量级接近。124M 是自然的下一步，但这次时间/预算不够。</p>
+</blockquote>
+<h3>Q5. 为什么只有 2 个 seed？</h3>
+<blockquote>
+<p>算力预算。我们用两个 seed（1337、42）估计随机波动；结果里 50% 与 0% 的差 0.0132 nats，而 0% 自己的 seed 范围就有 0.0200 nats，所以我们报告范围而不是宣称统计显著。效应本身落在 seed/评估噪声内，这也是结论“小效应”的一部分。</p>
+</blockquote>
+<h3>Q6. 自然数据里没有完全重复，为什么还要人工注入？</h3>
+<blockquote>
+<p>精确去重后，这个 OpenWebText 子集里精确重复是 0。如果不注入，就没法研究“重复率”这个变量。我们从同一批唯一文档里有放回采样，构造 25% 和 50% 重复；这样重复率精确可控、因果干净。局限是它不代表自然近重复（改写、模板、模板化文本），所以我们的结论是下界。</p>
+</blockquote>
+<h3>Q7. 为什么不用 MinHash 近重复？</h3>
+<blockquote>
+<p>1B token 上跑 MinHash 成本高，三周项目不划算；精确重复是更干净的因果起点。自然近重复可能危害更大，这是我们在 Limitations 和 Future work 里明确写的下一步。</p>
+</blockquote>
+<h3>Q8. 为什么是嵌套前缀 / 有放回采样？</h3>
+<blockquote>
+<p>嵌套前缀是为了让三个条件看到同一批来源文档：50% 只看前 5 亿唯一 token，25% 看前 7.5 亿，0% 看全部 10 亿。这样条件之间只差“重复多少”，不是“换了不同数据”。有放回采样是为了把重复 token 补到固定的 10 亿预算，保持总 token 一样。</p>
+</blockquote>
+<h3>Q9. 为什么验证集是 10M token？50 batches 是什么？</h3>
+<blockquote>
+<p>10M token 是固定的干净留出集，训练中完全没见过。最终评估用 50 个 batch，每个 batch 16 条、每条 1024 token，共约 82 万 token；用固定随机种子采样，比训练中每 50M token 的 20-batch 评估更稳。</p>
+</blockquote>
+<h2>B. 结果与解释</h2>
+<h3>Q10. 最终结果是多少？0.0132 怎么理解？</h3>
+<blockquote>
+<p>0% 是 3.9955，25% 是 3.9995，50% 是 4.0086（右栏 Results 表、左栏 Fig. 2）。50% 相对 0% 高 0.0132 nats，相对约 0.33%；对应 PPL 大约从 54.35 升到 55.06，约高 1.3%。25% 只高 0.0040，基本在噪声里。</p>
+</blockquote>
+<h3>Q11. 这么小的差异，是不是噪声？</h3>
+<blockquote>
+<p>很可能是噪声的一部分。0% 两个 seed 是 3.9855 和 4.0055，范围 0.0200；50% 与 0% 的均值差 0.0132，比这个范围还小。50% 两个 seed 是 3.9969 和 4.0204，范围 0.0235。我们不能说 50% 一定更差；只能说方向一致、幅度很小，落在 seed/评估噪声内。</p>
+</blockquote>
+<h3>Q12. 为什么 25% 不是明显的中间？为什么不是单调？</h3>
+<blockquote>
+<p>25% 的均值 3.9995 确实在 0% 和 50% 之间，但 25% 与 0% 只差 0.0040，落在噪声里；两个 seed 也互相重叠（25% 是 3.9953 和 4.0036）。所以不能宣称单调剂量反应；我们只报告 50% 的方向在差值图里比较一致（大约 +0.005 到 +0.02 nats）。</p>
+</blockquote>
+<h3>Q13. 为什么 50% 一直略高？是有效数据少，还是重复本身？</h3>
+<blockquote>
+<p>两者在这个设计里是同一件事的两面：50% 条件只有 5 亿唯一 token，另外 5 亿是重复；在固定 10 亿 token 预算下，它看到的新信息更少。我们的结论是：对这个 60M 模型，5 亿唯一 token 已经接近够用，所以额外重复只带来很小的损失；如果模型更大或训练更久，有效数据少可能会更明显。</p>
+</blockquote>
+<h3>Q14. 记忆化怎么测的？结果如何？</h3>
+<blockquote>
+<p>我们在 <code>train_dup050</code>（重复训练数据的窗口）上评估，再和干净留出集比较。50% 模型的重复窗口 loss 是 3.9914 和 4.0164，干净留出集是 3.9969 和 4.0204，只差约 0.004–0.006 nats；没有看到“训练数据明显更低”的强记忆化。这个探针受分布差异影响，所以我们只当辅助证据。</p>
+</blockquote>
+<h3>Q15. 模型是不是 underfit / 容量不够？训练更久会怎样？</h3>
+<blockquote>
+<p>很可能是容量/预算限制。60M 模型、1B token 的训练曲线到 1B 还在下降，说明还没饱和；在这种状态下，重复数据的负面影响可能被“模型还没学够”掩盖。如果训练更久、模型更大，重复的代价可能会变大；这正是我们说的“下界”和 Future work。</p>
+</blockquote>
+<h3>Q16. PPL / bits per token 是多少？</h3>
+<blockquote>
+<p>PPL 约 54.35 / 54.56 / 55.06（0% / 25% / 50%）；bits per token 约 5.76–5.78。PPL 是 exp(loss)；因为 50% 的 loss 高 0.0132，PPL 相对高约 1.3%，但绝对 loss 的相对差只有 0.33%。</p>
+</blockquote>
+<h2>C. 结论与局限</h2>
+<h3>Q17. 是不是说明去重没用？实际建议是什么？</h3>
+<blockquote>
+<p>不是。我们的结论限定在 60M / 1B token、英文 OpenWebText、精确重复：在这个规模下，重复是二阶效应，去重是便宜的保险，但不是主要杠杆。实际建议是：小项目不要把大部分时间花在激进去重上；先把下一个 GPU 小时花在模型/数据规模上。对更大模型或自然近重复，去重可能更重要。</p>
+</blockquote>
+<h3>Q18. 最大的局限是什么？如果重做，你会改什么？</h3>
+<blockquote>
+<p>最大局限是：只有 2 个 seed、60M/1B 规模、英文、只有精确重复、只看 loss，没有下游任务。重做的话我会：加 124M 或更大模型的 scale check；用 MinHash 做自然近重复；加第三个 seed；加一个下游任务评估。</p>
+</blockquote>
+<h3>Q19. 为什么没有下游任务？</h3>
+<blockquote>
+<p>时间和算力有限；loss 是最直接、最便宜的语言建模指标，也方便和训练曲线对齐。下游任务（比如 LAMBADA、HellaSwag 或分类任务）是 Future work；我们在 Limitations 里明确写了。</p>
+</blockquote>
+<h3>Q20. 为什么只有英文？对中文有什么启示？</h3>
+<blockquote>
+<p>OpenWebText 是英文网页文本，这是数据可得性和可复现性的选择。中文网页里的重复/模板/转载可能更多，去重的影响可能更大；但我们的结论不能直接外推到中文，需要单独实验。</p>
+</blockquote>
+<h2>D. 复现与 AI</h2>
+<h3>Q21. 代码/数据怎么复现？GitHub 呢？</h3>
+<blockquote>
+<p>代码、配置、数据卡片和复现命令在 GitHub（链接：待补）。数据是公开的 OpenWebText，脚本用 GPT-2 tokenizer 流式下载、精确去重、构造三个条件；训练脚本和评估脚本都在仓库里。评估数据/生成方式在 README 和数据卡片里说明。</p>
+</blockquote>
+<h3>Q22. 你的贡献是什么？AI 用了多少？</h3>
+<blockquote>
+<p>这是单人项目：我负责实验设计、数据/训练流程的运行、六次训练、结果分析和报告/海报。代码脚手架、数据管线实现、调试、画图和文字润色有 AI 辅助；我核对过所有实验输出和数字。报告里有生成式 AI 使用说明，课程也是允许使用的。</p>
+</blockquote>
+<h3>Q23. 如果被问到一个你没做过的点，怎么答？</h3>
+<blockquote>
+<p>不要编。可以说：“这个点我没有单独做实验，不能下结论；从现有结果我只能说……；这也是我写在 Limitations/Future work 里的。” 然后把话题拉回你确定的实验设计/结果。</p>
+</blockquote>
+<h2>关键数字速查</h2>
+<ul>
+<li>数据：OpenWebText 1,116,255 篇文档；1,210,001,791 token；精确重复 0（0.00%）；10M 留出 token；4.548 bytes/token。</li>
+<li>条件：0% = 1.0B unique；25% = 0.75B + 0.25B dup；50% = 0.5B + 0.5B dup；每条件 1B token。</li>
+<li>模型：60M GPT-2 style，8L/8H/576D，context 1024，vocab 50,304，tied embeddings。</li>
+<li>训练：1B token；batch 0.5M token/step；1907 steps；AdamW；lr 6e-4；warmup 20M；cosine 到 6e-5；weight decay 0.1；bf16；seeds 1337、42。</li>
+<li>硬件/成本：1× RTX 4090D（24GB）；6 个 run 约 24 GPU 小时；约 CNY 45。</li>
+<li>最终 loss（50-batch eval）：0% 3.9955 [3.9855–4.0055]；25% 3.9995 [3.9953–4.0036]；50% 4.0086 [3.9969–4.0204]。</li>
+<li>Δ：25% = +0.0040（0.10%）；50% = +0.0132（0.33%）。</li>
+<li>PPL：约 54.35 / 54.56 / 55.06；bits/token 约 5.76–5.78。</li>
+<li>图号：Fig. 1 三种条件（左栏）；Fig. 2 最终 loss（左栏）；Fig. 3 方法流程（右栏）；Fig. 4 训练曲线 + 差值（右栏）。</li>
+</ul></body></html>

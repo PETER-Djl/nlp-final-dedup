@@ -1,0 +1,16 @@
+# 可选：124M 规模确认实验（50% 重复，1 seed）
+base: base.yaml
+
+data:
+  condition: dup050
+  train_file: data/processed/train_dup050.bin
+
+model:
+  n_layer: 12
+  n_head: 12
+  n_embd: 768
+
+train:
+  batch_size: 8
+  grad_accum: 64
+  out_dir: runs/dup050_124m

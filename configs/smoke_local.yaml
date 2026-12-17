@@ -1,0 +1,26 @@
+# 完全离线的数据管线 smoke test（不下载 OpenWebText，不依赖 datasets）
+base: smoke.yaml
+
+data:
+  output_dir: data/smoke_local
+  pool_tokens: 20_000
+  val_tokens: 5_000
+  max_docs: null
+  input_text: data/sample.txt
+  train_file: data/smoke_local/train_dup000.bin
+  conditions:
+    dup000:
+      unique_tokens: 10_000
+      total_tokens: 10_000
+    dup025:
+      unique_tokens: 7_500
+      total_tokens: 10_000
+    dup050:
+      unique_tokens: 5_000
+      total_tokens: 10_000
+
+train:
+  max_tokens: 10_000
+  eval_interval: 2_000
+  ckpt_interval: 5_000
+  out_dir: runs/smoke_local

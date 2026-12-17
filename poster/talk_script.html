@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>4-Minute Poster Talk</title>
+<style>
+  @page { size: A4; margin: 0.75in 0.8in; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11.5pt; line-height: 1.38; color: #111827; }
+  h1 { font-size: 20pt; margin: 0 0 0.1in 0; color: #1e3a8a; }
+  h2 { font-size: 14pt; margin: 0.18in 0 0.06in 0; color: #5b2a86; border-bottom: 1.5px solid #e9d5ff; padding-bottom: 2px; }
+  h3 { font-size: 12pt; margin: 0.12in 0 0.03in 0; color: #111827; }
+  p { margin: 0.04in 0; }
+  ul { margin: 0.03in 0 0 0.22in; padding: 0; }
+  li { margin-bottom: 0.03in; }
+  .meta { color: #4b5563; font-size: 10.5pt; margin-bottom: 0.15in; }
+  .box { background: #f5f3ff; border-left: 4px solid #5b2a86; padding: 0.10in 0.14in; margin: 0.10in 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 0.04in; }
+  th, td { border: 1px solid #d1d5db; padding: 0.05in 0.06in; vertical-align: top; text-align: left; }
+  th { background: #f3e8ff; color: #4c1d95; }
+  .pagebreak { page-break-before: always; }
+  .small { font-size: 9.5pt; color: #4b5563; }
+</style>
+</head>
+<body>
+<h1>4-Minute Poster Talk</h1>
+<div class="meta">Jiale Ding (丁嘉乐) · 226040224 · CSC5051/CSC6052/MDS5110 NLP, Fall 2026</div>
+
+<h2>0:00–0:35 — Hook</h2>
+<p>“Everyone deduplicates their training data. But at small scale—60 million parameters, one billion tokens—does duplication actually matter?</p>
+<p>We ran a controlled experiment: same data, same token budget, only the duplicate rate changes.”</p>
+
+<h2>0:35–1:25 — Method</h2>
+<p>“In the left column, Fig. 1 shows the three conditions: each uses the same one-billion-token budget, but 0%, 25%, or 50% is spent on duplicated tokens. The unique documents are nested prefixes; duplicates are sampled with replacement.</p>
+<p>In the right column, the Methodology box and Fig. 3 summarize the pipeline: OpenWebText, 1.1 million documents. Exact deduplication finds zero exact duplicates in this subset, so we inject duplicates ourselves. We train the same 60M GPT—8 layers, 576 dimensions, context 1024—with two seeds, and evaluate on a clean 10-million-token held-out set.”</p>
+
+<h2>1:25–2:45 — Results</h2>
+<p>“Here is the main result. The results table is in the right column: the mean validation losses are 3.9955, 3.9995, and 4.0086. So 50% duplication costs about 0.013 nats—roughly 0.33%. 25% is within noise.</p>
+<p>Fig. 4 shows the training curves. In panel (a), the three lines are almost on top of each other. Panel (b) makes the small effect visible: the 50% condition is consistently a little worse, about 0.005 to 0.02 nats, but the gap is tiny compared with the seed range.</p>
+<p>In the left column, Fig. 2 shows the final loss with individual seeds; the error bars overlap. We also checked memorization: the loss on duplicated training documents is not much lower than on held-out data, so the model is not simply memorizing the repeats.”</p>
+
+<h2>2:45–3:25 — Interpretation</h2>
+<p>“At this scale, duplication is a second-order effect.</p>
+<p>Five hundred million unique tokens are already enough for a 60M model; capacity and training budget are the binding constraints.</p>
+<p>Also, our duplicates are exact copies, which are easy to fit. Natural near-duplicates—paraphrases, templates, boilerplate—may be more harmful. So this is a lower bound for real-world duplication.”</p>
+
+<h2>3:25–4:00 — Limitations and takeaway</h2>
+<p>“Limitations: two seeds, a small model, one billion tokens, English web text. We measure loss, not downstream accuracy.</p>
+<p>Takeaway: at small scale, deduplication is cheap insurance, but it is not the main lever. Spend the next GPU hour on model or data scale before aggressive dedup.</p>
+<p>Thank you—happy to take questions.”</p>
+
+<div class="box">
+<b>One-sentence memory line:</b> “At 60M / 1B, 50% duplication costs only 0.3% loss; dedup is cheap insurance, not the main lever.”
+</div>
+
+<div class="pagebreak"></div>
+<h2>Poster map (final poster)</h2>
+<p class="small">Final poster: 36×48 in, portrait, two columns. Left: Introduction → Motivation → Fig. 1 (three conditions) → Final result (Fig. 2) → Related work → Data &amp; reproducibility. Right: Methodology → Fig. 3 (pipeline) → Results table → Fig. 4 (training curves + difference) → Key result → Limitations &amp; future work → Takeaway.</p>
+<table>
+  <tr><th style="width:14%">Time</th><th style="width:32%">What you say</th><th style="width:32%">Poster location</th><th style="width:22%">Gesture</th></tr>
+  <tr><td><b>0:00–0:35</b></td><td>Hook: dedup is default, but does it matter at small scale? Controlled experiment, only duplicate rate changes.</td><td><b>Top title</b> + left <b>Introduction</b></td><td>Point at title.</td></tr>
+  <tr><td><b>0:35–1:25</b></td><td>Three conditions; data, model, seeds, held-out set.</td><td>Left <b>Fig. 1</b> + right <b>Methodology</b> + <b>Fig. 3</b></td><td>Fig. 1 for the 1B budget; Fig. 3 for the pipeline.</td></tr>
+  <tr><td><b>1:25–2:45</b></td><td>Final losses; curves overlap; difference plot; seed ranges; memorization probe.</td><td>Right <b>Results table</b> → <b>Fig. 4(a)</b> → <b>Fig. 4(b)</b> → <b>Key result</b>; left <b>Fig. 2</b></td><td>Table → 4(a) → 4(b) → Key result → Fig. 2.</td></tr>
+  <tr><td><b>2:45–3:25</b></td><td>Second-order effect; 500M unique tokens enough; exact duplicates easy, near-duplicates may be worse.</td><td>Right <b>Key result</b> + left <b>Related work</b> + bottom <b>Takeaway</b></td><td>Point at Key result; then bottom takeaway.</td></tr>
+  <tr><td><b>3:25–4:00</b></td><td>Limitations; dedup is cheap insurance, not the main lever.</td><td>Right <b>Limitations &amp; future work</b> → bottom <b>Takeaway</b></td><td>Slow down; look at audience.</td></tr>
+</table>
+
+<h2>90-second backup version</h2>
+<p>“Everyone deduplicates their training data, but does it matter at small scale?</p>
+<p>We trained the same 60M GPT for one billion tokens on OpenWebText with 0%, 25%, or 50% duplicated documents. Only the duplicate rate changed.</p>
+<p>The three training curves overlap almost completely. Final validation loss is 3.9955, 3.9995, and 4.0086. So 50% duplication costs about 0.013 nats—0.33%—and 25% is within noise.</p>
+<p>At this scale, duplication is a second-order effect: 500 million unique tokens are enough for a 60M model. Exact duplicates are also easy to fit; natural near-duplicates may be worse.</p>
+<p>So deduplication is cheap insurance, but not the main lever. Spend the next GPU hour on model or data scale. Thank you.”</p>
+
+<h2>Stage plan and time checkpoints</h2>
+<ol>
+  <li>Arrive 5 minutes early; stand to the left of the poster so Fig. 1 and Fig. 2 are visible.</li>
+  <li>0:00 point at the title; 0:35 point at Fig. 1 and Fig. 3 for the method.</li>
+  <li>1:25 start results: Results table → Fig. 4(a) → Fig. 4(b) → Key result → Fig. 2.</li>
+  <li>2:45 interpretation; 3:25 limitations; finish by pointing at the bottom Takeaway.</li>
+  <li>4:00 say “Thank you—happy to take questions.”</li>
+</ol>
+<p class="small">Checkpoints: method done by 1:25; results done by 2:45; conclusion starts by 3:25; finish by 4:00. If over time, cut the memorization detail and the MinHash sentence.</p>
+
+<h2>Timing and delivery</h2>
+<ul>
+  <li>The 4-minute script is about 600 words; at 140–150 words per minute it fits, but practice with a timer.</li>
+  <li>If you run over 4:00, cut the memorization detail and the related-work sentence first.</li>
+  <li>Point at Fig. 4 when you say “curves overlap” and “the difference panel.”</li>
+  <li>Do not read the poster. Use the figures as visual anchors.</li>
+</ul>
+
+<h2>Likely Q&amp;A</h2>
+<h3>Q: Why not use MinHash near-duplicates?</h3>
+<p>A: MinHash on 1B tokens is expensive for a three-week project; exact duplicates give a clean causal lower bound. Near-duplicates are future work.</p>
+<h3>Q: Why only two seeds?</h3>
+<p>A: Compute budget. The effect is within seed/evaluation noise, so we report ranges rather than significance claims.</p>
+<h3>Q: Why 60M parameters?</h3>
+<p>A: It fits a single 24GB GPU and matches the course's small-scale compute budget; 124M is a natural next step.</p>
+<h3>Q: Does this mean dedup is useless?</h3>
+<p>A: No. It means at this scale it is not the dominant factor. Dedup may matter more at larger scale or with natural near-duplicates.</p>
+
+<p class="small">Tip: practice twice with a timer, once pointing at the figures. Aim for 3:45–4:00.</p>
+</body>
+</html>

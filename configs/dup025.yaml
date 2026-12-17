@@ -1,0 +1,8 @@
+base: base.yaml
+
+data:
+  condition: dup025
+  train_file: data/processed/train_dup025.bin
+
+train:
+  out_dir: runs/dup025

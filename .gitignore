@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+.ipynb_checkpoints/
+
+# generated data
+data/processed/
+data/smoke/
+data/smoke_local/
+data/sample.txt
+*.bin
+*.pt
+*.pth
+*.npz
+
+# runs and results
+runs/
+results/*.json
+results/*.csv
+results/*.png
+results/*.pdf
+!results/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

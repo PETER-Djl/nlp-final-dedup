@@ -1,0 +1,55 @@
+# 基础配置：所有条件共享
+data:
+  dataset: Skylion007/openwebtext
+  split: train
+  tokenizer: gpt2
+  output_dir: data/processed
+  seed: 42
+  # 去重后的训练池大小；要覆盖 dup000 的 1B + 余量
+  pool_tokens: 1_200_000_000
+  val_tokens: 10_000_000
+  min_chars: 100
+  max_chars: 200_000
+  shuffle_buffer: 10_000
+  max_docs: null
+  # 三个条件：唯一 token 数 / 总 token 数
+  conditions:
+    dup000:
+      unique_tokens: 1_000_000_000
+      total_tokens: 1_000_000_000
+    dup025:
+      unique_tokens: 750_000_000
+      total_tokens: 1_000_000_000
+    dup050:
+      unique_tokens: 500_000_000
+      total_tokens: 1_000_000_000
+
+model:
+  n_layer: 8
+  n_head: 8
+  n_embd: 576
+  block_size: 1024
+  dropout: 0.0
+  bias: false
+  vocab_size: 50_304   # GPT-2 50257 padded to multiple of 64
+
+train:
+  batch_size: 16
+  grad_accum: 32
+  max_tokens: 1_000_000_000
+  lr: 6.0e-4
+  min_lr: 6.0e-5
+  warmup_tokens: 20_000_000
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  dtype: bfloat16
+  eval_interval: 50_000_000
+  eval_iters: 20
+  log_interval: 10
+  ckpt_interval: 100_000_000
+  seed: 1337
+  out_dir: runs/default
+  compile: false
+  num_workers: 0

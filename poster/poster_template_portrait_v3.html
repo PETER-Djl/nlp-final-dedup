@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NLP Final Poster - Clean Template</title>
+<style>
+  @page { size: 36in 48in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #1f2937; }
+  .poster { width: 36in; height: 48in; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar { height: 1.2in; background: #fff; display: flex; align-items: center; padding: 0; font-size: 17pt; }
+  .topbar .logo { width: 8.6in; height: 100%; display: flex; align-items: center; padding-left: 0.35in; background: #fff; }
+  .topbar .logo img { height: 0.88in; width: auto; }
+  .topbar .bar { flex: 1; height: 100%; background: #5b2a86; color: #fff; display: flex; align-items: center; padding: 0 0.45in; }
+  .topbar .center { flex: 1; text-align: center; font-weight: bold; }
+  .topbar .right { width: 7in; text-align: right; }
+
+  .titleblock { text-align: center; padding: 0.22in 0.5in 0.16in 0.5in; }
+  h1 { font-size: 50pt; line-height: 1.02; margin: 0; color: #111827; }
+  .subtitle { font-size: 24pt; color: #4b5563; margin-top: 0.06in; }
+  .authors { font-size: 18pt; margin-top: 0.10in; color: #111827; }
+  .authors span { color: #6b7280; }
+
+  .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 15.0in 19.4in; gap: 0.40in; padding: 0.10in 0.55in 0.10in 0.55in; }
+  .col { display: flex; flex-direction: column; gap: 0.14in; min-height: 0; justify-content: space-between; }
+
+  .section { border: 1.5px solid #e2b96f; border-radius: 4px; overflow: hidden; background: #fff; }
+  .section h2 { margin: 0; background: #f3c77a; color: #3b2b13; font-size: 26pt; text-align: center; padding: 0.065in 0.10in; border-bottom: 1.5px solid #e2b96f; }
+  .section .body { padding: 0.09in 0.14in 0.11in 0.14in; }
+  p, li { font-size: 21pt; line-height: 1.26; margin: 0.03in 0; }
+  ul { margin: 0.02in 0 0 0.23in; padding: 0; }
+  li { margin-bottom: 0.025in; }
+  b { color: #111827; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 19pt; margin-top: 0.02in; }
+  th, td { border-bottom: 1.5px solid #e5e7eb; padding: 0.045in 0.04in; text-align: right; }
+  th { color: #374151; font-size: 18pt; }
+  th:first-child, td:first-child { text-align: left; }
+
+  .figure { width: 100%; display: block; border: 1.5px solid #e5e7eb; border-radius: 4px; }
+  .figure.wide { width: 18.6in; margin: 0 auto; }
+  .figure.leftfig { width: 14.5in; margin: 0 auto; }
+  .figure.conditions { width: 13.8in; margin: 0 auto; }
+  .caption { font-size: 14pt; color: #4b5563; margin-top: 0.02in; line-height: 1.18; }
+
+  .key { background: #f5ecff; border-left: 7px solid #5b2a86; padding: 0.09in 0.13in; font-size: 20pt; line-height: 1.25; }
+  .key b { color: #5b2a86; }
+
+  .takeaway { background: #5b2a86; color: #fff; border-radius: 6px; padding: 0.14in 0.18in; font-size: 23pt; font-weight: bold; line-height: 1.22; }
+  .takeaway small { display: block; font-size: 15pt; font-weight: normal; color: #e9d5ff; margin-top: 0.06in; line-height: 1.22; }
+
+  .links { font-size: 14pt; color: #4b5563; text-align: center; line-height: 1.3; }
+  .links b { color: #5b2a86; }
+
+  .bottombar { height: 0.75in; background: #5b2a86; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15pt; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <div class="topbar">
+    <div class="logo"><img src="figures/cuhk_logo.png" alt="CUHK-Shenzhen logo"></div>
+    <div class="bar">
+      <div class="center">CSC5051 / CSC6052 / MDS5110 · Natural Language Processing · Fall 2026</div>
+      <div class="right">Final Project</div>
+    </div>
+  </div>
+
+  <div class="titleblock">
+    <h1>Does Document Duplication Matter at Small Scale?</h1>
+    <div class="subtitle">A Controlled GPT Pretraining Study at a Fixed Token Budget</div>
+    <div class="authors"><b>Jiale Ding (丁嘉乐)</b> · 226040224 · <span>226040224@link.cuhk.edu.cn</span> · CUHK-Shenzhen</div>
+  </div>
+
+  <div class="grid">
+
+    <!-- LEFT COLUMN -->
+    <div class="col">
+      <div class="section">
+        <h2>Introduction</h2>
+        <div class="body">
+          <p>Deduplication is standard in LLM pretraining, but the evidence is mostly large-scale. We ask a small-scale question: at a fixed <b>1B-token</b> budget and <b>60M</b> parameters, how much does document-level duplication affect held-out language modeling?</p>
+          <p>We build three training sets that differ only in duplicate rate: <b>0%, 25%, and 50%</b> of the token budget. Model, tokenizer, optimizer, tokens, and hardware are fixed.</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Motivation</h2>
+        <div class="body">
+          <ul>
+            <li>Dedup is treated as a default, but small projects need to know where to spend limited GPU hours.</li>
+            <li>Most evidence is large-scale; we test a controlled, reproducible small-scale setting.</li>
+            <li>We isolate duplication causally: same source, same 1B-token budget, only the duplicate rate changes.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <img class="figure conditions" src="figures/conditions_bars.png" alt="Three duplicate-rate conditions">
+        <div class="caption">Fig. 1: Same 1B-token budget, different duplicate rate. The unique documents are nested prefixes; duplicates are sampled with replacement.</div>
+      </div>
+
+      <div class="section">
+        <h2>Final result</h2>
+        <div class="body">
+          <img class="figure leftfig" src="figures/final_val_loss_eval.png" alt="Final loss by seed">
+          <div class="caption">Fig. 2: Final validation loss with individual seeds (50-batch eval). Error bars show min–max across two seeds.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Related work</h2>
+        <div class="body">
+          <p>Lee et al. (2021) show dedup helps at larger scale. GPT-2 / nanoGPT provide the architecture and training recipe; Chinchilla motivates matching model and token budget.</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Data &amp; reproducibility</h2>
+        <div class="body">
+          <p>1.2B-token unique pool · 10M held-out tokens · 1.1M documents · exact dedup (BLAKE2b-128). Code, configs, and data card included.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col">
+      <div class="section">
+        <h2>Methodology</h2>
+        <div class="body">
+          <ul>
+            <li><b>Data:</b> OpenWebText, 1.1M docs, 1.2B tokens; exact dedup finds <b>0 exact duplicates</b>.</li>
+            <li><b>Conditions (1B tokens each):</b> 0% = 1.0B unique; 25% = 0.75B unique + 0.25B dup; 50% = 0.5B unique + 0.5B dup.</li>
+            <li><b>Model &amp; training:</b> 60M GPT-2 style (8L/8H/576D, context 1024), AdamW, lr 6e-4, 2 seeds.</li>
+            <li><b>Evaluation:</b> 10M clean held-out tokens, 50 batches per checkpoint.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <img class="figure wide" src="figures/method_diagram_wide.png" alt="Method pipeline">
+        <div class="caption">Fig. 3: Data and training pipeline. All conditions share the same 1B-token budget.</div>
+      </div>
+
+      <div class="section">
+        <h2>Results</h2>
+        <div class="body">
+          <table>
+            <tr><th>Duplicate rate</th><th>Final val loss</th><th>Seed range</th><th>Δ vs 0%</th></tr>
+            <tr><td>0%</td><td><b>3.9955</b></td><td>3.9855–4.0055</td><td>—</td></tr>
+            <tr><td>25%</td><td><b>3.9995</b></td><td>3.9953–4.0036</td><td>+0.0040</td></tr>
+            <tr><td>50%</td><td><b>4.0086</b></td><td>3.9969–4.0204</td><td><b>+0.0132</b></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <img class="figure wide" src="figures/main_figure.png" alt="Main results">
+        <div class="caption">Fig. 4: (a) Validation loss during training; (b) difference from the 0% baseline. Curves overlap almost completely; 50% is consistently slightly worse.</div>
+      </div>
+
+      <div class="key">
+        <b>Key result:</b> 50% duplication costs about <b>0.013 nats</b> (≈0.33% validation loss). 25% is within seed and evaluation noise. No substantial train–val gap on duplicated documents → no strong memorization.
+      </div>
+
+      <div class="section">
+        <h2>Limitations &amp; future work</h2>
+        <div class="body">
+          <ul>
+            <li>2 seeds; the effect is within seed / evaluation noise.</li>
+            <li>60M model, 1B tokens, English web text; loss only, no downstream tasks.</li>
+            <li>Synthetic exact duplicates; no MinHash near-duplicates. Next: scale to 124M–1B, near-dups, downstream tasks.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="takeaway">
+        At small scale, deduplication is cheap insurance—but not the main lever.
+        <small>Spend the next GPU hour on model/data scale before aggressive dedup.</small>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottombar">NLP Course of CUHK-SZ · CSC5051/CSC6052/MDS5110 · Fall 2026</div>
+
+</div>
+</body>
+</html>
