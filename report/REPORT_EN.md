@@ -176,7 +176,7 @@ There are two plausible reasons the effect is smaller than one might expect from
 
 **Loss only.** We measure held-out loss, not downstream task accuracy. A small loss difference could still matter for downstream performance, or could be irrelevant.
 
-**Evaluation noise.** The 20-batch training-time evaluations and the 50-batch final evaluations differ by up to about 0.01 nats for the same checkpoint, comparable to the effect size. We use the 50-batch numbers for the final table and flag the training curves as slightly noisier.
+**Evaluation noise.** The 20-batch training-time evaluations and the 50-batch final evaluations differ by up to about 0.015 nats for the same checkpoint, comparable to the effect size. We use the 50-batch numbers for the final table and flag the training curves as slightly noisier.
 
 **What would change our conclusion?** A larger model, a longer token budget, natural near-duplicates, or downstream evaluations could all produce a larger duplication penalty. Our result should be read as a lower bound for this scale and data type, not as evidence that deduplication is unnecessary in general.
 
@@ -184,7 +184,7 @@ There are two plausible reasons the effect is smaller than one might expect from
 
 ## 7. Contributions and AI Usage
 
-**Contributions.** This is a single-person project. I designed the experiment, built the data and training pipeline, ran the six training runs, performed the evaluation and analysis, and wrote the report and poster. The code, configurations, data card, and evaluation scripts are included for reproducibility.
+**Contributions.** This is a single-person project. I designed the experiment, built the data and training pipeline, ran the six training runs, performed the evaluation and analysis, and wrote the report and poster. The code, configurations, data card, and evaluation metrics are available at https://github.com/PETER-Djl/nlp-final-dedup.
 
 **Generative AI usage.** I used generative AI (OpenCode / DeepSeek) to assist with code scaffolding, data-pipeline implementation, debugging, plotting scripts, and language editing. I reviewed and modified the generated code, ran all experiments myself, and verified the reported numbers against the logs and evaluation outputs. The experimental design, result interpretation, and final claims are my responsibility. AI assistance is disclosed here in accordance with the course policy.
 

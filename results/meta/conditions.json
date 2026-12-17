@@ -1,0 +1,48 @@
+{
+  "created_at": "2026-12-07T10:09:18.702630+00:00",
+  "seed": 42,
+  "train_tokens_target": 1000000000,
+  "val_tokens": 10000000,
+  "conditions": {
+    "dup000": {
+      "file": "data/processed/train_dup000.bin",
+      "unique_tokens": 1000000000,
+      "duplicate_tokens": 0,
+      "total_tokens": 1000000000,
+      "duplicate_rate": 0.0,
+      "num_unique_docs": 922411,
+      "num_duplicate_samples": 0,
+      "sha256": "5bd8e2c0a8d4acd3cdc40bb97025236ffea62122577f79817c45e0b526126351"
+    },
+    "dup025": {
+      "file": "data/processed/train_dup025.bin",
+      "unique_tokens": 750000000,
+      "duplicate_tokens": 250000000,
+      "total_tokens": 1000000000,
+      "duplicate_rate": 0.25,
+      "num_unique_docs": 691765,
+      "num_duplicate_samples": 229857,
+      "sha256": "e4f7e7237297ca43688c9f3d59890aea6672edcfcb1d1f7ae75dc1a1b1f15e56"
+    },
+    "dup050": {
+      "file": "data/processed/train_dup050.bin",
+      "unique_tokens": 500000000,
+      "duplicate_tokens": 500000000,
+      "total_tokens": 1000000000,
+      "duplicate_rate": 0.5,
+      "num_unique_docs": 461010,
+      "num_duplicate_samples": 460519,
+      "sha256": "9e8d9d8f9e5dd73d89d678935bf28a6671a495f464237493ba43e0f2a726c81a"
+    }
+  },
+  "val": {
+    "file": "data/processed/val.bin",
+    "tokens": 10000000,
+    "sha256": "36f162010b70a40e4334caf4edafc733b16db9df460314942d9878c19d44cafa"
+  },
+  "val_dup050": {
+    "file": "data/processed/val_dup050.bin",
+    "tokens": 10000000,
+    "sha256": "6e5fdbdbc3545f978de8c0cc97307b04ce5517921ae7b27c5a910930b436149a"
+  }
+}
