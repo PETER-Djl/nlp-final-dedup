@@ -1,7 +1,7 @@
 ﻿% Standalone draft for the course report.
 % You can compile this directly, or copy the body into the course Overleaf template.
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -17,26 +17,30 @@ A Controlled GPT Pretraining Study at a Fixed Token Budget}
 \maketitle
 
 \begin{abstract}
-Data deduplication is a standard step in large language model (LLM) pretraining, but its benefit is usually measured at large scale. We study document-level duplication in a controlled small-scale setting: a 60M-parameter GPT-2-style model trained for 1B tokens on OpenWebText, with 0\%, 25\%, or 50\% of the token budget spent on duplicated documents. The unique documents are nested prefixes, so only the duplicate rate changes. Across two seeds, final validation loss is 3.9955 (0\%), 3.9995 (25\%), and 4.0086 (50\%). The 50\% condition is 0.0132 nats (0.33\%) worse, while the 25\% difference is within seed and evaluation noise. Training curves overlap almost completely, and we find no strong memorization of duplicated training documents. At this scale, duplication is a second-order effect: 500M unique tokens are sufficient for a 60M model, and capacity/training budget are the binding constraints.
+Data deduplication is standard in large language model (LLM) pretraining, but its benefit is usually measured at large scale. We study document-level duplication in a controlled small-scale setting: a 60M-parameter GPT-2-style model trained for 1B tokens on OpenWebText, with 0\%, 25\%, or 50\% of the token budget spent on duplicated documents. The unique documents are nested prefixes, so only the duplicate rate changes. Across two seeds, final validation loss is 3.9955 (0\%), 3.9995 (25\%), and 4.0086 (50\%); the 50\% condition is 0.0132 nats (0.33\%) worse. However, a paired-seed analysis shows that the ordering reverses across seeds (50\% minus 0\%: $-0.0086$ for seed 1337 and $+0.0349$ for seed 42), and a descriptive 95\% confidence interval is $[-0.055, +0.081]$; with only two seeds the clean-validation penalty is not statistically established. In contrast, training loss falls with duplicate rate while clean validation loss rises, so the validation-minus-training gap grows monotonically from $+0.001$ (0\%) to $+0.013$ (25\%) to $+0.032$ (50\%). A dedicated duplicated-training-window probe shows the same ordering ($+0.017$, $+0.012$, $-0.005$ relative to clean validation). Duplicating the validation set hurts all models by roughly 0.02 nats and gives the 50\% model no relative advantage. At this scale, duplication is a second-order effect on clean held-out loss, but it makes repeated training data measurably easier to fit, consistent with mild overfitting/memorization; model capacity and training budget remain the main constraints.
 \end{abstract}
 
 \section{Introduction}
 
-Deduplicating pretraining data is widely treated as a default best practice. Lee et al.~\cite{lee2021dedup} show that removing duplicates improves language modeling and reduces memorization, and industrial data pipelines routinely apply deduplication before training. Most of this evidence, however, comes from large models and large token budgets. Small-scale projects---course projects, single-GPU experiments, rapid prototypes---face a different question: at a fixed 1B-token budget and a 60M-parameter model, is deduplication the best place to spend effort?
+Deduplicating pretraining data is widely treated as a default best practice. Lee et al.~\cite{lee2021dedup} show that removing duplicates improves language modeling and reduces memorization, and subsequent industrial data pipelines routinely apply deduplication before training. Most of this evidence, however, comes from large models and large token budgets. Small-scale projects---course projects, single-GPU experiments, rapid prototypes---face a different question: at a fixed 1B-token budget and a 60M-parameter model, is deduplication the best place to spend effort?
 
 We isolate this question with a controlled experiment. Starting from an exact-deduplicated OpenWebText subset, we construct three training sets of exactly 1B tokens each: 0\% duplicate (1.0B unique tokens), 25\% duplicate (0.75B unique + 0.25B duplicated), and 50\% duplicate (0.5B unique + 0.5B duplicated). The unique documents are nested prefixes, and duplicates are sampled with replacement from the same prefix. The model, tokenizer, optimizer, learning-rate schedule, total token budget, and hardware are identical across conditions; only the duplicate rate changes. We train two seeds per condition and evaluate on a fixed 10M-token held-out set.
 
-Our contributions are: (1) a controlled dose--response study of document-level duplication at a small, reproducible scale; (2) a clean small-effect/null result---50\% duplication costs about 0.013 nats (0.33\%) validation loss, and 25\% is within noise; and (3) a cost analysis (about 24 GPU-hours on one RTX 4090D, roughly CNY 45) and an open code/data pipeline. We do not claim that deduplication is useless; we claim that, at this scale, it is not the dominant factor.
+Our contributions are: (1) a controlled dose--response study of document-level duplication at a small, reproducible scale; (2) a clean held-out result with an explicit uncertainty analysis: the 50\% condition is 0.0132 nats (0.33\%) worse in the mean, but paired seed differences reverse sign and a power calculation implies that about 22 seeds per condition would be needed to detect this effect at 80\% power; (3) a generalization analysis: duplicated data lowers training loss while raising clean validation loss, the validation--training gap grows monotonically with duplicate rate, and training on duplicates does not help on a duplicated validation set; and (4) a cost analysis (about 24 GPU-hours on one RTX 4090D, roughly CNY 45) and an open code/data pipeline.
+
+We do \emph{not} claim that deduplication is useless. We claim that, at this scale, its effect on clean held-out loss is small and uncertain, while its effect on how the model fits repeated data is detectable; scale and data diversity matter more.
 
 \section{Related Work}
 
-\textbf{Deduplication.} Lee et al.~\cite{lee2021dedup} study exact and near-duplicate removal in C4 and show improved language modeling and reduced verbatim memorization. Hernandez et al.~\cite{hernandez2022repeated} analyze repeated data and show that duplication can distort scaling behavior. Our work is a scaled-down, controlled replication of the qualitative deduplication finding, with an explicit duplicate-rate axis.
+\textbf{Deduplication.} Lee et al.~\cite{lee2021dedup} study exact and near-duplicate removal in C4 and show improved language modeling and reduced verbatim memorization. Hernandez et al.~\cite{hernandez2022repeated} analyze repeated data and show that duplication can distort scaling behavior. Our work is a scaled-down, controlled replication of the qualitative deduplication finding, with an explicit duplicate-rate axis and paired-seed uncertainty analysis.
 
 \textbf{Data quality and filtering.} FineWeb and FineWeb-Edu~\cite{penedo2024fineweb} show that quality filtering and curation can substantially change downstream performance at scale. We study a simpler intervention---document-level exact duplication---and hold the token budget fixed, so the comparison isolates repetition rather than general data quality.
 
 \textbf{Small GPT training.} We use a GPT-2-style decoder~\cite{radford2019gpt2} and the nanoGPT training recipe~\cite{karpathy2022nanogpt}. The 60M scale is chosen to fit a single 24GB GPU and to make six training runs feasible within a course project.
 
 \textbf{Token budgets.} Chinchilla~\cite{hoffmann2022chinchilla} highlights the importance of matching model size and token budget. Our 60M model sees 1B tokens (about 16 tokens per parameter), which is in the same order as compute-optimal budgets; the experiment therefore tests duplication under a reasonable, not artificially small, token budget.
+
+\textbf{Overfitting and evaluation sensitivity.} Repeated data can be memorized even when held-out loss changes little. We therefore add two complementary probes: a training--validation gap and evaluation on duplicated held-out data. Unlike a single correlation between duplicate rate and held-out loss, these probes ask whether duplication changes how the model fits data it has already seen.
 
 \section{Method}
 
@@ -45,6 +49,8 @@ We use the OpenWebText training split~\cite{gokaslan2019openwebtext}. We stream 
 
 \subsection{Conditions}
 Table~\ref{tab:conditions} summarizes the three conditions. All conditions contain exactly 1B tokens. The unique documents are nested prefixes of the same shuffled training pool: the 50\% condition uses the first 500M unique tokens, the 25\% condition the first 750M, and the 0\% condition the first 1B. Duplicated tokens are sampled with replacement from the same unique prefix. Thus the conditions differ only in how much of the fixed token budget is spent on repeated documents, not in the source distribution.
+
+The average unique document is about 1,084 GPT-2 tokens. The 25\% condition drew 229,857 duplicate document samples and the 50\% condition 460,519; in token terms, the 25\% condition repeats one third of a copy of its unique prefix, whereas the 50\% condition adds about one full extra copy.
 
 \begin{table}[t]
 \centering
@@ -69,34 +75,45 @@ We train a 60M-parameter GPT-2-style decoder from scratch: 8 transformer layers,
 All runs use the same recipe: 1B training tokens (about 1,907 optimizer steps); batch size 0.5M tokens per step (16 micro-batches $\times$ 32 gradient-accumulation steps $\times$ 1024 tokens); AdamW with $\beta=(0.9,0.95)$ and weight decay 0.1; learning rate $6\times10^{-4}$, warmup 20M tokens, cosine decay to $6\times10^{-5}$; gradient clipping 1.0; bf16 mixed precision; two seeds (1337 and 42); one NVIDIA RTX 4090D (24GB). The six runs took about 24 GPU-hours in total, at roughly CNY 45 of rental cost.
 
 \subsection{Evaluation}
-We evaluate on a fixed 10M-token held-out set that is disjoint from all training documents. For each checkpoint we sample 50 batches of $16\times1024$ tokens with a fixed random seed and report cross-entropy loss, perplexity, and bits per token. The final numbers in Table~\ref{tab:results} use the 50-batch evaluation; the training curves use 20-batch evaluations every 50M tokens, which are slightly noisier. As a secondary probe, we also evaluate on \texttt{val\_dup050} (a 10M-token validation set with 50\% duplicated documents) and \texttt{train\_dup050} (random windows from the duplicated training data, to check for strong memorization).
+We evaluate on a fixed 10M-token held-out set that is disjoint from all training documents. For each checkpoint we sample 50 batches of $16\times1024$ tokens with a fixed random seed and report cross-entropy loss, perplexity, and bits per token. The final numbers in Table~\ref{tab:results} use the 50-batch evaluation; the training curves use 20-batch evaluations every 50M tokens, which are slightly noisier.
+
+As secondary probes, we evaluate on \texttt{val\_dup050} (a 10M-token validation set with 50\% duplicated documents, to test whether the ranking changes when the evaluation distribution itself contains duplicates) and \texttt{train\_dup050} (random windows from the first 500M unique tokens, a set seen by all conditions, to test whether repeated training documents are fit better). We also record the training loss during training; for the gap analysis we use the mean of the last 20 logged training-loss values and compare it with the final 50-batch validation loss.
 
 \section{Evaluation Protocol}
-The main metric is held-out cross-entropy loss (nats per token). Lower is better. We report the mean of two seeds and the full seed range rather than a single number. Because two seeds are insufficient for a meaningful significance test, we treat differences smaller than the seed range as inconclusive. The comparison is fair by construction: model architecture, tokenizer, optimizer, learning-rate schedule, total tokens, batch size, and hardware are identical. The only manipulated variable is the duplicate rate. The unique documents are nested, so the 25\% and 50\% conditions do not see different source documents---they see fewer unique documents and more repetitions of the same prefix.
+The main metric is held-out cross-entropy loss (nats per token). Lower is better.
+
+\textbf{Paired seeds and uncertainty.} Seeds are paired across conditions: seed 1337 and seed 42 are used for every condition. We report per-seed values, the condition mean and sample standard deviation (SD), the paired difference for each seed (condition minus 0\%), and a descriptive Welch 95\% confidence interval for the mean difference. With only two seeds per condition the intervals are wide and the usual t-test assumptions are weak, so we use them descriptively rather than as a significance test.
+
+\textbf{Power.} Using the observed pooled seed SD, a post-hoc two-sided calculation at $\alpha=0.05$ and 80\% power suggests that about 22 seeds per condition would be needed to detect the observed 0.0132-nat difference between 50\% and 0\%, and about 116 seeds per condition for the 0.0040-nat difference between 25\% and 0\%. These are rough estimates (the SD itself is estimated from two seeds), but they show that the six-run experiment is underpowered for effects of this size.
+
+\textbf{Generalization gap.} We define the gap as clean validation loss minus last-step training loss. A positive gap means the model fits its training batches better than clean held-out data. Because each condition trains on its own duplicated distribution, a lower training loss for the 50\% condition is expected in part from repetition; the gap is therefore interpreted together with the fixed duplicated-training-window probe and the duplicated-validation probe.
+
+\textbf{Fairness.} Model architecture, tokenizer, optimizer, learning-rate schedule, total tokens, batch size, and hardware are identical. The only manipulated variable is the duplicate rate. The unique documents are nested, so the 25\% and 50\% conditions do not see different source documents---they see fewer unique documents and more repetitions of the same prefix.
 
 \section{Results}
 
-\subsection{Main result}
-Table~\ref{tab:results} reports final validation loss. The 50\% condition is about 0.0132 nats worse than the 0\% condition, a relative increase of 0.33\%. The 25\% condition is 0.0040 nats worse, which is well within the seed range. The seed ranges of the three conditions overlap substantially: the 0\% range spans 0.0200 nats, larger than the 0.0132 difference between the 0\% and 50\% means.
+\subsection{Final validation loss and seed uncertainty}
+Table~\ref{tab:results} reports final validation loss. The mean 50\% condition is about 0.0132 nats (0.33\%) worse than 0\%, and the 25\% condition is 0.0040 nats (0.10\%) worse. But the paired differences change sign across seeds: on seed 1337 the 50\% condition is 0.0086 nats \emph{better} than 0\%, while on seed 42 it is 0.0349 nats worse; the 25\% condition likewise moves from $-0.0102$ to $+0.0181$. The 0\% seed range itself is 0.0200 nats, larger than the 0.0132 mean difference. The descriptive confidence intervals are wide and include zero. We therefore cannot claim a statistically established clean-validation penalty; the honest summary is a small positive mean with substantial seed uncertainty.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{lrrrrr}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrr}
 \toprule
-Condition & Seed 1337 & Seed 42 & Mean & Seed range & $\Delta$ vs 0\% \\
+Condition & Seed 1337 & Seed 42 & Mean & SD & Paired $\Delta$ (1337 / 42) & Descriptive 95\% CI \\
 \midrule
-0\% duplicate & 4.0055 & 3.9855 & \textbf{3.9955} & 3.9855--4.0055 & --- \\
-25\% duplicate & 3.9953 & 4.0036 & \textbf{3.9995} & 3.9953--4.0036 & +0.0040 (0.10\%) \\
-50\% duplicate & 3.9969 & 4.0204 & \textbf{4.0086} & 3.9969--4.0204 & \textbf{+0.0132 (0.33\%)} \\
+0\% duplicate & 4.0055 & 3.9855 & \textbf{3.9955} & 0.0142 & --- & --- \\
+25\% duplicate & 3.9953 & 4.0036 & \textbf{3.9995} & 0.0058 & $-0.0102$ / $+0.0181$ & $[-0.074, +0.082]$ \\
+50\% duplicate & 3.9969 & 4.0204 & \textbf{4.0086} & 0.0166 & $-0.0086$ / $+0.0349$ & $[-0.055, +0.081]$ \\
 \bottomrule
 \end{tabular}
-\caption{Final validation loss (50-batch evaluation).}
+\caption{Final validation loss (50-batch evaluation), seed uncertainty, and paired differences. The CI is a descriptive Welch interval; with $n=2$ per condition it should not be over-interpreted.}
 \label{tab:results}
 \end{table}
 
-\subsection{Training curves}
-Figure~\ref{fig:main} shows validation loss during training. The three curves are almost indistinguishable: at every evaluation point, the differences are small compared with the vertical scale of the plot. The difference panel makes the small effect visible: the 50\% condition is consistently slightly worse (roughly +0.005 to +0.02 nats) after the early part of training, while the 25\% condition fluctuates around zero. The effect is real in direction but small in magnitude.
+\subsection{Training dynamics}
+Figure~\ref{fig:main} shows validation loss during training. The three curves are almost indistinguishable at the plot scale. The difference panel makes the small effect visible: the 50\% condition is slightly worse after roughly 0.2B tokens, while the 25\% condition fluctuates around zero. At selected milestones the 50\% minus 0\% gap is $+0.009$ at 0.2B, $+0.008$ at 0.4B, $+0.007$ at 0.6B, $+0.010$ at 0.8B, and $+0.0132$ at the final 1B evaluation; the 25\% gap is $-0.008$, $+0.001$, $+0.001$, and $+0.003$ at the same milestones. Across the training-time evaluations, the seed-averaged curve differs from 0\% by a mean of $+0.010$ nats for 50\% and $-0.003$ nats for 25\%. The 50\% penalty is therefore tiny and stable, not a large degradation that emerges late in training.
 
 \begin{figure}[t]
 \centering
@@ -105,40 +122,50 @@ Figure~\ref{fig:main} shows validation loss during training. The three curves ar
 \label{fig:main}
 \end{figure}
 
-\subsection{Memorization probe}
-Table~\ref{tab:mem} compares loss on duplicated training windows (\texttt{train\_dup050}) with clean held-out loss. The 50\% model does not show a large train--val gap: its duplicated-window loss is 3.9914 and 4.0164, versus held-out 3.9969 and 4.0204. The 0\% model's duplicated-window loss is 4.0219 and 4.0030, versus held-out 4.0055 and 3.9855. The differences are small and not consistently in the memorization direction. This probe is confounded by distribution differences between the duplicated prefix and the held-out set, so we treat it as suggestive rather than definitive.
+\subsection{Generalization gap and evaluation-set sensitivity}
+Figure~\ref{fig:seedgap}(a) makes the paired-seed issue visual: the condition ordering reverses between seeds. Figure~\ref{fig:seedgap}(b) shows a more robust pattern: although clean validation loss changes little, the gap between clean validation loss and last-step training loss grows monotonically with duplicate rate.
 
 \begin{table}[t]
 \centering
-\small
-\begin{tabular}{lrr}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrrrrr}
 \toprule
-Run & \texttt{train\_dup050} loss & \texttt{val.bin} loss \\
+Condition & Clean val & 50\%-dup val & $\Delta$ dup$-$clean & Train window & $\Delta$ train$-$clean & Val$-$last train \\
 \midrule
-\texttt{dup000} / seed 1337 & 4.0219 & 4.0055 \\
-\texttt{dup000} / seed 42 & 4.0030 & 3.9855 \\
-\texttt{dup025} / seed 1337 & 4.0067 & 3.9953 \\
-\texttt{dup025} / seed 42 & 4.0159 & 4.0036 \\
-\texttt{dup050} / seed 1337 & 3.9914 & 3.9969 \\
-\texttt{dup050} / seed 42 & 4.0164 & 4.0204 \\
+0\% duplicate & 3.9955 & 4.0157 & $+0.0202$ & 4.0124 & $+0.0169$ & \textbf{+0.0012} \\
+25\% duplicate & 3.9995 & 4.0177 & $+0.0182$ & 4.0113 & $+0.0118$ & \textbf{+0.0134} \\
+50\% duplicate & 4.0086 & 4.0294 & $+0.0208$ & 4.0039 & $-0.0047$ & \textbf{+0.0323} \\
 \bottomrule
 \end{tabular}
-\caption{Train-window vs held-out loss (50-batch evaluation).}
-\label{tab:mem}
+\caption{Evaluation-set sensitivity and the training--validation gap (seed means; 50-batch evaluation). The last column uses the mean of the last 20 logged training-loss values; positive means clean validation loss is higher than training loss.}
+\label{tab:probes}
 \end{table}
 
+Table~\ref{tab:probes} and Figure~\ref{fig:seedgap} show three observations. First, the training loss falls with duplicate rate---mean last-20-step training losses are 3.9943 (0\%), 3.9860 (25\%), and 3.9764 (50\%)---while clean validation loss rises. The validation-minus-training gap is $+0.001$, $+0.013$, and $+0.032$ nats, respectively. Both 50\% seeds have a positive gap ($+0.0313$ and $+0.0333$), while the 0\% seeds straddle zero ($+0.0074$ and $-0.0050$); the ordering is consistent with mild overfitting to repeated data. Second, the dedicated duplicated-training-window probe shows the same direction: relative to clean validation, the 0\% and 25\% models are worse on the fixed training windows ($+0.0169$ and $+0.0118$) while the 50\% model is slightly better ($-0.0047$). Third, duplicating the validation set hurts all three models by roughly 0.018--0.021 nats, and the 50\% model gains no relative advantage on that duplicated validation set ($\Delta +0.0208$ versus $+0.0202$ for 0\%). In other words, training on duplicates does not make the model better at handling unseen duplicated text; it mainly makes the seen repeated training data easier to fit.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_seed_gap.png}
+\caption{(a) Final validation loss for each seed; the condition ranking reverses between seeds. (b) Generalization gap (clean validation loss minus last-step training loss); bars are seed means and black dots are individual seeds. The gap grows monotonically with duplicate rate.}
+\label{fig:seedgap}
+\end{figure}
+
 \subsection{Interpretation}
-At 60M parameters and 1B tokens, document duplication is a second-order effect. The 50\% condition still has 500M unique tokens, which appears sufficient for a model of this size; the model is more likely limited by capacity and training budget than by the repetition itself. The 25\% condition is indistinguishable from the baseline within noise. There are two plausible reasons the effect is smaller than one might expect from large-scale deduplication studies. First, exact duplicates are easy to fit and may not distort the learned distribution as much as natural near-duplicates. Second, at this scale the model is far from saturation; additional unique data may not be the binding constraint.
+At 60M parameters and 1B tokens, document duplication is a second-order effect for clean held-out loss: the 50\% condition still has 500M unique tokens, which appears sufficient for a model of this size, and the clean-validation difference is small and not statistically established with two seeds. The larger and more consistent signal is in how the model fits its own training data: duplicated data lowers training loss and opens a validation--training gap, without improving performance on duplicated validation text.
+
+There are two plausible reasons the clean held-out effect is smaller than one might expect from large-scale deduplication studies. First, exact duplicates are easy to fit and may not distort the learned distribution as much as natural near-duplicates (paraphrases, templates, boilerplate). Second, at this scale the model is far from saturation; additional unique data may not be the binding constraint. As a rough practical translation, on the 0\% curve between 0.8B and 1.0B the marginal slope is about 0.15 nats per billion tokens, so 0.0132 nats corresponds to roughly 90M training tokens (about 9\% of the budget) in the 0\% trajectory---small, but not negligible, and still uncertain.
 
 \section{Failures and Limitations}
+\textbf{The clean-validation effect is small and not statistically established.} With two seeds, the 0.0132-nat difference between 0\% and 50\% is smaller than the 0\% seed range (0.0200 nats), the paired differences reverse sign across seeds, and the descriptive 95\% CI is $[-0.055, +0.081]$. We therefore cannot claim a statistically significant penalty.
 
-\textbf{The effect is small and within noise.} With two seeds, the 0.0132-nat difference between 0\% and 50\% is smaller than the seed range (0.0200 nats). We therefore cannot claim a statistically significant penalty. The honest conclusion is a small, consistent direction with substantial uncertainty.
+\textbf{Power.} A rough post-hoc calculation with the observed seed SD suggests about 22 seeds per condition for 80\% power to detect 0.0132 nats (50\% vs 0\%) and about 116 seeds for 0.0040 nats (25\% vs 0\%). Six runs are far below this requirement; the study is descriptive, not a confirmatory test.
 
 \textbf{Synthetic exact duplicates.} We inject exact copies rather than sampling natural near-duplicates. This gives a clean causal estimate but may underestimate the harm of real-world duplication. MinHash near-duplicate conditions are future work.
 
-\textbf{Scale.} The model is 60M parameters and the budget is 1B tokens. The conclusion may not transfer to 1B+ models or 100B+ tokens, where data repetition can interact with scaling laws.
+\textbf{The memorization probes are indirect.} The training--validation gap is computed on each condition's own training distribution, and the duplicated-training-window probe is a fixed subset of documents rather than a matched held-out set. Both point in the same direction, but neither is a generation-level extraction test (e.g., measuring verbatim continuation of prompts). A direct memorization benchmark is future work.
 
-\textbf{Two seeds.} We report ranges rather than confidence intervals. More seeds would tighten the estimate but would multiply the compute cost.
+\textbf{Scale.} The model is 60M parameters and the budget is 1B tokens. The conclusion may not transfer to 1B+ models or 100B+ tokens, where data repetition can interact with scaling laws.
 
 \textbf{English web text.} OpenWebText is English; the result may not generalize to Chinese or domain-specific corpora.
 
@@ -149,7 +176,6 @@ At 60M parameters and 1B tokens, document duplication is a second-order effect. 
 \textbf{What would change our conclusion?} A larger model, a longer token budget, natural near-duplicates, or downstream evaluations could all produce a larger duplication penalty. Our result should be read as a lower bound for this scale and data type, not as evidence that deduplication is unnecessary in general.
 
 \section{Contributions and AI Usage}
-
 \textbf{Contributions.} This is a single-person project. I designed the experiment, built the data and training pipeline, ran the six training runs, performed the evaluation and analysis, and wrote the report and poster. The code, configurations, data card, and evaluation metrics are available at \url{https://github.com/PETER-Djl/nlp-final-dedup}.
 
 \textbf{Generative AI usage.} I used generative AI (OpenCode / DeepSeek) to assist with code scaffolding, data-pipeline implementation, debugging, plotting scripts, and language editing. I reviewed and modified the generated code, ran all experiments myself, and verified the reported numbers against the logs and evaluation outputs. The experimental design, result interpretation, and final claims are my responsibility. AI assistance is disclosed here in accordance with the course policy.
@@ -192,4 +218,5 @@ A. Gokaslan and V. Cohen.
 \end{thebibliography}
 
 \end{document}
+
 
